@@ -1,0 +1,100 @@
+\Study{Can the Passenger Get Back to Ground Level?}{Conflicting Instructions and Minimax Regret in the Elevator Survival Guide}
+\begin{abstract}
+We study how a passenger can leave the fictional elevator alive. A passenger who can select level $-6$ and sustain the prescribed conduct through the descent and ascent can reach ground level without a clock, provided the car follows the stated route. A record duration alone gives no such guarantee. We also show that 52 of 64 numerical panels impose conflicting first choices under a single-press interpretation. With independently varying interval scores, selecting a nominal maximum minimizes worst-case regret. If both $-6$ and $-3$ are available, the largest whole-number radius for which $-6$ never loses is two percentage points. We verify the results in Lean 4.
+\end{abstract}
+\keywords{reachability, conflicting duties, interval uncertainty, minimax regret, Lean 4}
+
+\section{One passenger, one initial choice}
+The guide first describes the control panel, then gives a different account for each floor \cite{story}. We examine the first choice while the car is stationary. Let $P$ be the set of available, legible numerical buttons. We write $i$ for depth, so that $i=6$ denotes level $-6$. Set $S=P\setminus\{4\}$. The entry for depth 4 requests another inspection of the panel and supplies no affirmative instruction to select it. This exclusion makes no assertion about physical accessibility.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lllX@{}}
+\toprule
+Passage & Depth & Score & Effect on the initial choice\\
+\midrule
+1, 2 & 6, 5 & 90, 60 & Each available button triggers a directive.\\
+3 & 4 & 0 & Recheck the panel.\\
+4--6 & 3, 2, 1 & 85, 75, 50 & Each available button triggers a directive.\\
+Preamble, 7 & Symbols & Excluded & An unknown symbol has no inferred depth.\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+The reported outcomes range from returning to ground level to leaving the car in another boundary zone. Denominators and follow-up times are absent. We treat the printed figures as scores for comparison. They cannot support an empirical survival estimate. The first-choice calculation abstracts away subsequent encounters.
+
+\begin{proposition}[Compatibility]
+An initial choice $a\in S\cup\{\bot\}$ satisfying $a=i$ for every $i\in S$ exists exactly when $|S|\le1$. Precisely 52 numerical panels violate this condition.
+\end{proposition}
+\begin{proof}
+Distinct candidates would have to be equal by transitivity. Conversely, no candidates permit abstention and a singleton determines a unique choice. Of the five affirmative buttons, there are $1+5$ subsets of size at most one. Depth 4 doubles that count. Thus $2^6-2(1+5)=52$ panels conflict. This count assigns no probability to encountering any panel.
+\end{proof}
+
+\section{Choosing among competing instructions}
+When $S$ is nonempty, we explicitly relax the conjunction of directives into a menu of alternatives. We adopt minimax regret under interval uncertainty \cite{survey}. Write $s_i$ for the printed score and $d\in\mathbb N$ for a common error radius in percentage points. Put
+\[
+ L_i=(s_i-d)_+,\qquad U_i=\min\{100,s_i+d\},\qquad
+ \mathcal W=\prod_{i=1}^6([L_i,U_i]\cap\mathbb N).
+\]
+Here $x_+=\max(0,x)$. The product permits simultaneous deviations in opposite directions. We assign no probability distribution. Regret compares an advance choice with the best choice in hindsight.
+
+\begin{theorem}[Exact worst-case regret]
+For any nonempty $S$ and $i\in S$,
+\[
+ R_i=\max_{w\in\mathcal W}\left(\max_{j\in S} w_j-w_i\right)
+ =\max\bigl(\{0\}\cup\{U_j-L_i:j\in S,\ j\ne i\}\bigr).
+\]
+\end{theorem}
+\begin{proof}
+For $j\ne i$ the difference is bounded above by $U_j-L_i$. Put the selected coordinate at its lower endpoint and every other coordinate at its upper endpoint. This realizes all competitor bounds simultaneously. Self-comparison is identically zero. In particular, a passenger with only one option has zero regret even if its interval is wide.
+\end{proof}
+
+\begin{theorem}[Optimality of a nominal maximum]
+If $s_h=\max_{i\in S}s_i$ and $h\in S$, then $R_h\le R_k$ for all $k\in S$, including when bounds are clipped.
+\end{theorem}
+\begin{proof}
+For $k\ne h$, monotonicity gives $U_j\le U_h$ and $L_k\le L_h$ for every rival $j$ of $h$. Consequently $U_j-L_h\le U_h-L_k\le R_k$, since $h$ is itself a rival of $k$. Taking the maximum with zero proves the claim. Equality is immediate for $k=h$.
+\end{proof}
+
+A right-to-left scan retains the highest score, choosing the earlier entry in a tie. It produces no candidate for an empty list. An option to wait and gather information would require a separate valuation of that information.
+
+\section{When can level minus three overtake level minus six?}
+For $6,3\in S$, depth 3 has the highest upper bound among the rivals of depth 6. Hence $R_6=0$ precisely when
+\[
+  \min\{100,85+d\}\le\max\{0,90-d\}.
+\]
+The inequality holds for $d\le2$. At $d=3$ the two sides are 88 and 87, and increasing $d$ cannot restore the ordering.
+\begin{center}
+\begin{tabular}{@{}rrrrl@{}}
+\toprule
+$d$ & $L_6$ & $U_3$ & $(R_6,R_3)$ & Interpretation for $S=\{6,3\}$\\
+\midrule
+0 & 90 & 85 & $(0,5)$ & No reversal\\
+2 & 88 & 87 & $(0,9)$ & A margin of at least one point\\
+3 & 87 & 88 & $(1,11)$ & Reversal possible, same minimax choice\\
+8 & 82 & 93 & $(11,21)$ & Both regrets positive\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A common additive shift preserves the ordering after clipping, so the independent endpoint example does not apply to that case. With unequal radii, nominal optimality can fail. Consider nominal values 90 and 85 with intervals $[80,100]$ and $[85,85]$. Their regrets are 5 and 15. Expanding the first interval to $[40,100]$ raises the first regret to 45. These are sensitivity examples, not measured uncertainty.
+
+\section{A route back to ground level}
+We count an arrival alive at ground level or at home as an exit. Leaving the car on level $-2$ in another boundary zone is insufficient. Where the story leaves the outcome open, the model retains a possible failure.
+
+If $-6$ is available, select it, refrain from engaging with the reflection, and occupy attention with memories throughout the descent and ascent. This requires no functioning clock. We assume that the car follows the two legs in the guide and that no additional lethal event occurs while the passenger can sustain this conduct. Let the legs take $u$ and $v$ seconds, and let endurance be $C$ seconds. The alternative on level $-1$ is conditional on a closed, fast-approaching opposite car and an unobstructed stairway. The signal \emph{clearStairs} combines reliable signs with a passage that actually leads home. This is an additional assumption.
+
+\begin{theorem}[Guaranteed return]
+Suppose $u+v\le T$ and all favorable conditions on other floors can fail together. A policy guarantees an exit by time $C$ for every admitted scenario exactly when $6\in P$ and $C\ge T$.
+\end{theorem}
+\begin{proof}
+The car descends for $t<u$, ascends for $u\le t<u+v$, and is at ground level for $t\ge u+v$. The clock-free plan therefore succeeds if $C\ge T$. For necessity, take a ride lasting exactly $T$ with blocked stairs and no successful outcome on other floors. Only level $-6$ can yield an exit, and it requires $T\le C$.
+\end{proof}
+
+The longest ride on record does not bound the next ride. Any finite $C$ admits a counterexample of duration $C+1$ in the absence of a guaranteed horizon. Even a high reported score cannot certify a return.
+
+\section{Verification}
+In \texttt{Model.lean}, \texttt{compatible\_iff}, \texttt{test\_iff} and \texttt{census} connect the consistency test with the panel count. Theorems \texttt{bound\_iff}, \texttt{regret\_exact}, \texttt{best\_spec}, \texttt{optimal} and \texttt{threshold} verify the score comparison and implementation. In \texttt{Escape.lean}, \texttt{certain\_iff}, \texttt{one\_iff} and \texttt{no\_record\_guarantee} cover guaranteed return, the stairway branch and unbounded durations. Run \texttt{lake build} and \texttt{lake exe audit} from the repository root.
+\begin{thebibliography}{9}
+\bibitem{story} X Island, hCpCIiC. \href{https://rule-wiki.wikidot.com/elevator-survival-guide}{Elevator Survival Guide}. No.68252977. Rule Wiki, revision 3, 27 June 2026. Chinese original, CC BY-SA 3.0.
+\bibitem{survey} Aissi H., Bazgan C., Vanderpooten D. \href{https://doi.org/10.1016/j.ejor.2008.09.012}{Min--max and min--max regret versions of combinatorial optimization problems: A survey}. \emph{European Journal of Operational Research}, 197(2), 427--438, 2009.
+\end{thebibliography}
